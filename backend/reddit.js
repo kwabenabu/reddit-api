@@ -1,7 +1,5 @@
-import fetch from "node-fetch";
-import dotenv from "dotenv";
-
-dotenv.config();
+const fetch = require("node-fetch");
+require("dotenv").config();
 
 const CLIENT_ID = process.env.REDDIT_CLIENT_ID;
 const CLIENT_SECRET = process.env.REDDIT_CLIENT_SECRET;
@@ -15,7 +13,7 @@ async function getAccessToken() {
   console.log("Client ID:", CLIENT_ID ? "✓ Set" : "❌ Missing");
   console.log("Client Secret:", CLIENT_SECRET ? "✓ Set" : "❌ Missing");
   console.log("User Agent:", USER_AGENT ? "✓ Set" : "❌ Missing");
-  
+
   const creds = Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
 
   const res = await fetch("https://www.reddit.com/api/v1/access_token", {
@@ -29,11 +27,13 @@ async function getAccessToken() {
   });
 
   console.log("Reddit auth response status:", res.status, res.statusText);
-  
+
   if (!res.ok) {
     const errorText = await res.text();
     console.log("Reddit auth error response:", errorText);
-    throw new Error(`Failed to get Reddit access token: ${res.statusText} - ${errorText}`);
+    throw new Error(
+      `Failed to get Reddit access token: ${res.statusText} - ${errorText}`
+    );
   }
 
   const data = await res.json();
@@ -44,14 +44,16 @@ async function getAccessToken() {
 /**
  * Fetch Reddit posts by keyword
  */
-export async function fetchRedditPosts(keyword) {
+async function fetchRedditPosts(keyword) {
   const token = await getAccessToken();
 
-  const url = `https://oauth.reddit.com/search?q=${encodeURIComponent(keyword)}&limit=10`;
+  const url = `https://oauth.reddit.com/search?q=${encodeURIComponent(
+    keyword
+  )}&limit=10`;
 
   const res = await fetch(url, {
     headers: {
-      "Authorization": `Bearer ${token}`,
+      Authorization: `Bearer ${token}`,
       "User-Agent": USER_AGENT,
     },
   });
@@ -74,3 +76,5 @@ export async function fetchRedditPosts(keyword) {
 
   return posts;
 }
+
+module.exports = { fetchRedditPosts };
